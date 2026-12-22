@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Result</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 14px; font-family: Arial, sans-serif;
+    background: #f1f5f9; color: #172033;
+  }
+  .result-card {
+    max-width: 760px; margin: 0 auto; background: white; padding: 30px;
+    border-radius: 14px; box-shadow: 0 8px 28px rgba(20,35,60,.10);
+  }
+  h1 { text-align: center; margin: 0 0 8px; color: #173b70; }
+  .subtitle { text-align: center; color: #64748b; margin: 0 0 25px; }
+  .student-info { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .student-info label { flex: 1; min-width: 180px; font-size: 14px; font-weight: bold; }
+  input {
+    width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #cbd5e1;
+    border-radius: 7px; font-size: 15px;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { padding: 13px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  th { background: #eaf1fb; color: #173b70; }
+  td:nth-child(2), th:nth-child(2) { text-align: center; }
+  .pass { color: #15803d; font-weight: bold; }
+  .fail { color: #dc2626; font-weight: bold; }
+  .mark-input { width: 85px; margin: 0; text-align: center; }
+  .summary {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px;
+  }
+  .summary-box { padding: 15px; border-radius: 9px; background: #f1f5f9; text-align: center; }
+  .summary-box small { display: block; color: #64748b; margin-bottom: 7px; }
+  .summary-box strong { font-size: 21px; color: #173b70; }
+  .failed { margin-top: 22px; color: #dc2626; font-weight: bold; }
+  .actions { text-align: center; margin-top: 25px; }
+  button {
+    border: 0; border-radius: 8px; padding: 12px 20px; margin: 5px;
+    font-size: 15px; cursor: pointer; background: #174a86; color: white;
+  }
+  button.secondary { background: #64748b; }
+  .note { color: #64748b; font-size: 12px; text-align: center; margin-top: 18px; }
+  @media (max-width: 560px) {
+    .result-card { padding: 18px; }
+    .summary { grid-template-columns: 1fr; }
+    th, td { padding: 10px 7px; font-size: 14px; }
+  }
+  @media print {
+    body { background: white; padding: 0; }
+    .result-card { box-shadow: none; border-radius: 0; max-width: none; padding: 10px; }
+    .actions, .note, .mark-input { display: none !important; }
+    .print-mark { display: inline !important; }
+    input.student-input { border: 0; padding: 2px 0; }
+  }
+</style>
+</head>
+<body>
+<main class="result-card">
+  <h1>STUDENT RESULT</h1>
+  <p class="subtitle">Academic Performance Report</p>
+
+  <section class="student-info">
+    <label>Student Name
+      <input class="student-input" id="studentName" value="Student Name" aria-label="Student name">
+    </label>
+    <label>Roll Number
+      <input class="student-input" id="rollNumber" value="12345" aria-label="Roll number">
+    </label>
+  </section>
+
+  <label><b>Pass mark (out of 100)</b>
+    <input id="passMark" type="number" min="0" max="100" value="35" style="max-width:120px">
+  </label>
+
+  <table>
+    <thead><tr><th>Subject</th><th>Marks (100)</th><th>Result</th></tr></thead>
+    <tbody id="resultRows"></tbody>
+  </table>
+
+  <section class="summary">
+    <div class="summary-box"><small>Total Marks</small><strong id="totalMarks">0 / 500</strong></div>
+    <div class="summary-box"><small>Percentage</small><strong id="percentage">0%</strong></div>
+    <div class="summary-box"><small>Overall Grade</small><strong id="grade">—</strong></div>
+  </section>
+
+  <p class="failed" id="failedSubjects">Failed Subjects: None</p>
+
+  <div class="actions">
+    <button onclick="updateResult()">Update Result</button>
+    <button onclick="window.print()">Download PDF</button>
+    <button class="secondary" onclick="resetMarks()">Reset Sample</button>
+  </div>
+  <p class="note">To save as PDF: tap “Download PDF”, then choose “Save as PDF” in the print options.</p>
+</main>
+
+<script>
+const subjects = [
+  { name: "Subject 1", mark: 72 },
+  { name: "Subject 2", mark: 28 },
+  { name: "Subject 3", mark: 65 },
+  { name: "Subject 4", mark: 58 },
+  { name: "Subject 5", mark: 22 }
+];
+
+function renderRows() {
+  const body = document.getElementById("resultRows");
+  body.innerHTML = "";
+  subjects.forEach((subject, index) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${subject.name}</td>
+      <td><input class="mark-input" type="number" min="0" max="100"
+          value="${subject.mark}" aria-label="${subject.name} marks"
+          onchange="subjects[${index}].mark = Number(this.value); updateResult()"></td>
+      <td id="status-${index}"></td>`;
+    body.appendChild(row);
+  });
+  updateResult();
+}
+
+function updateResult() {
+  const passMark = Math.max(0, Math.min(100, Number(document.getElementById("passMark").value) || 0));
+  let total = 0;
+  const failed = [];
+
+  subjects.forEach((subject, index) => {
+    subject.mark = Math.max(0, Math.min(100, Number(subject.mark) || 0));
+    total += subject.mark;
+    const statusCell = document.getElementById(status-${index});
+    if (statusCell) {
+      const passed = subject.mark >= passMark;
+      statusCell.textContent = passed ? "PASS" : "FAIL";
+      statusCell.className = passed ? "pass" : "fail";
+    }
+    if (subject.mark < passMark) failed.push(subject.name);
+  });
+
+  const percentage = total / 5;
+  document.getElementById("totalMarks").textContent = ${total} / 500;
+  document.getElementById("percentage").textContent = ${percentage.toFixed(2)}%;
+  document.getElementById("grade").textContent =
+    failed.length ? "F (Fail)" :
+    percentage >= 90 ? "A+" :
+    percentage >= 80 ? "A" :
+    percentage >= 70 ? "B" :
+    percentage >= 60 ? "C" : "D";
+
+  const failedText = document.getElementById("failedSubjects");
+  failedText.textContent = failed.length
+    ? Failed Subjects: ${failed.join(", ")}
+    : "Failed Subjects: None";
+}
+
+function resetMarks() {
+  [72, 28, 65, 58, 22].forEach((mark, index) => subjects[index].mark = mark);
+  renderRows();
+}
+
+document.getElementById("passMark").addEventListener("input", updateResult);
+renderRows();
+</script>
+</body>
+</html>
